@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel · Controle Financeiro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+  <script src="vendor/chart.umd.min.js" defer></script>
+  <script type="module" src="js/dashboard.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <strong>Controle Financeiro</strong>
+    <nav>
+      <a href="#painel" id="nav-painel">Painel</a>
+      <a href="#ajustes" id="nav-ajustes">Ajustes</a>
+      <button type="button" id="logout">Sair</button>
+    </nav>
+  </header>
+
+  <main>
+    <p id="message" class="message toast" role="status"></p>
+
+    <section id="view-painel">
+      <div class="toolbar">
+        <div class="month">
+          <button type="button" id="prev" aria-label="Mês anterior">‹</button>
+          <h2 id="month-label"></h2>
+          <button type="button" id="next" aria-label="Próximo mês">›</button>
+        </div>
+        <button type="button" id="print">Exportar PDF</button>
+      </div>
+
+      <div class="stats">
+        <article class="card"><span class="muted">Receitas</span><strong id="income">–</strong></article>
+        <article class="card"><span class="muted">Despesas</span><strong id="expense">–</strong></article>
+        <article class="card"><span class="muted">Saldo</span><strong id="balance">–</strong></article>
+        <article class="card">
+          <span class="muted">Orçamento do mês</span>
+          <strong id="budget">–</strong>
+          <progress id="budget-bar" max="100" value="0"></progress>
+          <small id="budget-note" class="muted"></small>
+        </article>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <h3>Últimos 6 meses</h3>
+          <div class="chart"><canvas id="chart-months" role="img" aria-label="Receitas e despesas dos últimos 6 meses"></canvas></div>
+        </article>
+        <article class="card">
+          <h3>Despesas por categoria</h3>
+          <div class="chart"><canvas id="chart-categories" role="img" aria-label="Despesas do mês por categoria"></canvas></div>
+          <p id="no-categories" class="muted" hidden>Nenhuma despesa neste mês.</p>
+        </article>
+      </div>
+
+      <article class="card no-print">
+        <h3 id="form-title">Novo lançamento</h3>
+        <form id="transaction-form" method="post" class="row">
+          <label>Tipo
+            <select name="type">
+              <option value="expense">Despesa</option>
+              <option value="income">Receita</option>
+            </select>
+          </label>
+          <label>Valor (R$)<input name="amount" type="number" min="0.01" max="1000000000" step="0.01" required></label>
+          <label>Categoria
+            <input name="category" list="categories" maxlength="40" required>
+            <datalist id="categories">
+              <option>Moradia</option><option>Alimentação</option><option>Transporte</option>
+              <option>Saúde</option><option>Educação</option><option>Lazer</option>
+              <option>Salário</option><option>Outros</option>
+            </datalist>
+          </label>
+          <label>Data<input name="date" type="date" required></label>
+          <label class="wide">Descrição<input name="description" maxlength="140"></label>
+          <div class="actions">
+            <button class="primary" id="save">Adicionar</button>
+            <button type="button" id="cancel" hidden>Cancelar</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card">
+        <h3>Lançamentos</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th class="num">Valor</th><th class="no-print">Ações</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="empty" class="muted" hidden>Nenhum lançamento neste mês.</p>
+      </article>
+    </section>
+
+    <section id="view-ajustes" hidden>
+      <article class="card">
+        <h3>Perfil e orçamento</h3>
+        <form id="profile-form" method="post">
+          <p class="muted" id="account-email"></p>
+          <label>Nome<input name="name" maxlength="80" required></label>
+          <label>Orçamento mensal (R$)<input name="budget" type="number" min="0" max="1000000000" step="0.01" required></label>
+          <button class="primary">Salvar</button>
+        </form>
+      </article>
+
+      <article class="card">
+        <h3>Aparência</h3>
+        <label>Tema
+          <select id="theme">
+            <option value="auto">Automático</option>
+            <option value="light">Claro</option>
+            <option value="dark">Escuro</option>
+          </select>
+        </label>
+      </article>
+
+      <article class="card">
+        <h3>Trocar senha</h3>
+        <form id="password-form" method="post">
+          <label>Senha atual<input name="currentPassword" type="password" autocomplete="current-password" required></label>
+          <label>Nova senha (mínimo 10)<input name="newPassword" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label>
+          <button class="primary">Trocar senha</button>
+        </form>
+      </article>
+
+      <article class="card">
+        <h3>Excluir conta</h3>
+        <p class="muted">Apaga a conta e todos os lançamentos. Não dá para desfazer.</p>
+        <form id="delete-form" method="post">
+          <label>Confirme sua senha<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="danger">Excluir minha conta</button>
+        </form>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

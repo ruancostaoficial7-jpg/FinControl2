@@ -1,0 +1,53 @@
+# Descrição da API. Também é usada pelo scanner OWASP ZAP para achar as rotas.
+openapi: 3.0.3
+info: { title: Controle Financeiro, version: 1.0.0 }
+servers: [{ url: http://localhost:3000/api }]
+components:
+  securitySchemes:
+    session: { type: apiKey, in: cookie, name: session }
+  parameters:
+    month: { name: month, in: query, required: true, schema: { type: string }, example: "2026-12" }
+    id: { name: id, in: path, required: true, schema: { type: string }, example: "00000000-0000-4000-8000-000000000000" }
+  requestBodies:
+    Transaction:
+      content:
+        application/json:
+          schema: { type: object }
+          example: { type: expense, amountCents: 1000, category: Lazer, description: cinema, date: "2026-12-10" }
+security: [{ session: [] }]
+paths:
+  /health:
+    get: { security: [], responses: { "200": { description: ok } } }
+  /auth/register:
+    post:
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object }, example: { name: Teste, email: zap@exemplo.com, password: senha-do-zap-123 } } } }
+      responses: { "201": { description: criado } }
+  /auth/login:
+    post:
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object }, example: { email: zap@exemplo.com, password: senha-do-zap-123 } } } }
+      responses: { "200": { description: ok } }
+  /auth/logout:
+    post: { responses: { "200": { description: ok } } }
+  /me:
+    get: { responses: { "200": { description: ok } } }
+    patch:
+      requestBody: { content: { application/json: { schema: { type: object }, example: { name: Teste, monthlyBudgetCents: 100000 } } } }
+      responses: { "200": { description: ok } }
+    delete:
+      requestBody: { content: { application/json: { schema: { type: object }, example: { password: senha } } } }
+      responses: { "200": { description: ok } }
+  /me/password:
+    put:
+      requestBody: { content: { application/json: { schema: { type: object }, example: { currentPassword: senha, newPassword: outra-senha-123 } } } }
+      responses: { "200": { description: ok } }
+  /transactions:
+    get: { parameters: [{ $ref: "#/components/parameters/month" }], responses: { "200": { description: ok } } }
+    post: { requestBody: { $ref: "#/components/requestBodies/Transaction" }, responses: { "201": { description: criado } } }
+  /transactions/{id}:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    put: { requestBody: { $ref: "#/components/requestBodies/Transaction" }, responses: { "200": { description: ok } } }
+    delete: { responses: { "200": { description: ok } } }
+  /summary:
+    get: { parameters: [{ $ref: "#/components/parameters/month" }], responses: { "200": { description: ok } } }
