@@ -1,44 +1,29 @@
-import pg from 'pg';
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 
-export function createDb(connectionString) {
-  const pool = new pg.Pool({ connectionString, max: 10, statement_timeout: 5000 });
-  pool.on('error', (error) => console.error('Erro no pool:', error.message));
+export function createDb(filename = process.env.DB_PATH || './data/fincontrol.sqlite') {
+  if (filename !== ':memory:') mkdirSync(dirname(filename), { recursive: true });
+  const database = new DatabaseSync(filename);
+  database.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
+
+  function query(sql, params = []) {
+    const statementSql = sql.replace(/\$(\d+)/g, '?$1');
+    const statement = database.prepare(statementSql);
+    if (/^\s*(SELECT|PRAGMA|WITH)\b/i.test(statementSql) || /\bRETURNING\b/i.test(statementSql)) {
+      const rows = statement.all(...params);
+      return { rows, rowCount: rows.length };
+    }
+    const result = statement.run(...params);
+    return { rows: [], rowCount: Number(result.changes), lastInsertRowid: result.lastInsertRowid };
+  }
 
   return {
-    query: (text, params) => pool.query(text, params),
-
-    // Toda consulta de dados passa por aqui: o RLS só libera as linhas de userId.
-    // set_config(..., true) vale apenas até o fim da transação, então o id
-    // não "vaza" para a próxima requisição que reutilizar a conexão do pool.
-    async withUser(userId, work) {
-      const client = await pool.connect();
-      try {
-        await client.query('BEGIN');
-        await client.query("SELECT set_config('app.user_id', $1, true)", [userId]);
-        const result = await work(client);
-        await client.query('COMMIT');
-        return result;
-      } catch (error) {
-        await client.query('ROLLBACK');
-        throw error;
-      } finally {
-        client.release();
-      }
-    },
-
-    // Se alguém configurar a API com um usuário que ignora o RLS, ela nem sobe.
-    async assertSafeRole() {
-      const { rows } = await pool.query(`
-        SELECT r.rolsuper OR r.rolbypassrls
-               OR EXISTS (SELECT 1 FROM pg_tables t
-                          WHERE t.schemaname = 'app'
-                            AND pg_has_role(current_user, t.tableowner, 'MEMBER')) AS unsafe
-        FROM pg_roles r WHERE r.rolname = current_user`);
-      if (rows[0].unsafe) {
-        throw new Error('DATABASE_URL usa um usuário que ignora o RLS. Use o app_user.');
-      }
-    },
-
-    close: () => pool.end(),
+    query,
+    exec: (sql) => database.exec(sql),
+    // O isolamento é aplicado explicitamente nas consultas com user_id/id.
+    // Não existe RLS no SQLite: cada rota precisa filtrar pelo usuário autenticado.
+    withUser: async (_userId, work) => work({ query }),
+    close: () => database.close(),
   };
 }

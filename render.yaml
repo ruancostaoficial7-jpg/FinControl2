@@ -22,11 +22,11 @@ services:
         value: "10"
       - key: API_RATE_LIMIT
         value: "300"
-      - key: DATABASE_URL
-        sync: false
-      - key: ADMIN_DATABASE_URL
-        sync: false
-      - key: APP_DB_PASSWORD
-        sync: false
+      - key: DB_PATH
+        value: /var/data/fincontrol.sqlite
       - key: JWT_SECRET
         generateValue: true
+    disk:
+      name: fincontrol-data
+      mountPath: /var/data
+      sizeGB: 1

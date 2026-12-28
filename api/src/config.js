@@ -1,11 +1,10 @@
 export function loadConfig(env = process.env) {
-  if (!env.DATABASE_URL) throw new Error('Defina DATABASE_URL (conexão do app_user)');
   if (!env.JWT_SECRET || env.JWT_SECRET.length < 32 || env.JWT_SECRET.startsWith('troque')) {
     throw new Error('JWT_SECRET precisa ser aleatório e ter pelo menos 32 caracteres');
   }
   return {
     port: Number(env.PORT || 3000),
-    databaseUrl: env.DATABASE_URL,
+    databasePath: env.DB_PATH || './data/fincontrol.sqlite',
     jwtSecret: env.JWT_SECRET,
     appOrigin: env.APP_ORIGIN || 'http://localhost:3000',
     cookieSecure: env.COOKIE_SECURE !== 'false',
