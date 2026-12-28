@@ -1,40 +1,22 @@
 services:
-  db:
-    image: postgres:16-alpine
+  app:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina no .env}
-      POSTGRES_DB: financas
-    volumes: [dbdata:/var/lib/postgresql/data]
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d financas -h 127.0.0.1"]
-      interval: 3s
-      retries: 20
-
-  migrate:
-    build: { context: ., dockerfile: api/Dockerfile }
-    command: ["node", "scripts/migrate.js"]
-    environment:
-      ADMIN_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/financas
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?defina no .env}
-    depends_on:
-      db: { condition: service_healthy }
-
-  api:
-    build: { context: ., dockerfile: api/Dockerfile }
-    environment:
-      DATABASE_URL: postgres://app_user:${APP_DB_PASSWORD}@db:5432/financas
-      JWT_SECRET: ${JWT_SECRET:?defina no .env}
-      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
-      COOKIE_SECURE: ${COOKIE_SECURE:-false}
-      TRUST_PROXY: "1"
-      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-10}
-    depends_on:
-      migrate: { condition: service_completed_successfully }
-
-  web:
-    build: ./frontend
-    ports: ["127.0.0.1:8080:8080"]
-    depends_on: [api]
+      NODE_ENV: production
+      PORT: "3000"
+      DB_PATH: /srv/api/data/fincontrol.sqlite
+      SERVE_FRONTEND: "true"
+      APP_ORIGIN: http://localhost:3000
+      COOKIE_SECURE: "false"
+    volumes:
+      - fincontrol_data:/srv/api/data
+    restart: unless-stopped
 
 volumes:
-  dbdata:
+  fincontrol_data:
