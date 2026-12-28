@@ -11,7 +11,7 @@ Aplicação web de gestão financeira pessoal, com frontend em HTML, CSS e JavaS
 
 ## Estrutura
 - `frontend/`: páginas, estilos, scripts e Chart.js.
-- `api/`: servidor Express, rotas, autenticação, validação e scripts.
+- `api/`: servidor Express, rotas, autenticação, validação, testes e scripts.
 - `db/`: schema PostgreSQL e políticas RLS.
 - `docker-compose.yml`: serviços web, API, migração e banco.
 
@@ -29,11 +29,12 @@ Para parar: `docker compose down`. Para preservar os dados, não remova o volume
 ## Execução local sem Docker
 1. Gere o ambiente com `node api/scripts/setup-env.js`.
 2. Configure no `.env` as credenciais do PostgreSQL e crie o banco `financas`.
-3. Na pasta `api`, execute `npm install`, depois `npm run migrate` e `npm run dev`.
-4. Para servir o frontend, use um servidor estático apontando para `frontend/` e configure o proxy `/api` para `http://localhost:3000`. Alternativamente, defina `SERVE_FRONTEND=true` e abra `http://localhost:3000`.
-
-## Implantação
-O frontend isolado pode ser hospedado em serviço estático, mas o sistema completo exige uma API Node.js e PostgreSQL. Em produção, use HTTPS, `COOKIE_SECURE=true`, `APP_ORIGIN` com a origem pública correta e um proxy que encaminhe `/api` para a API. Não publique o arquivo `.env`.
+3. Para servir frontend e API na mesma origem, ajuste `APP_ORIGIN=http://localhost:3000`, `COOKIE_SECURE=false` e `SERVE_FRONTEND=true` no `.env`.
+4. Na pasta `api`, execute `npm install`, depois `npm run migrate` e `npm run dev`.
+5. Abra `http://localhost:3000`.
 
 ## Testes
-O comando `npm test` está configurado, mas uma suíte automatizada ainda precisa ser adicionada ao projeto. Use somente um banco separado para testes de integração.
+Na pasta `api`, execute `npm test`. Os testes atuais cobrem validações de entrada; testes de integração com PostgreSQL e autenticação ainda precisam ser ampliados. Use sempre um banco separado para testes de integração.
+
+## Implantação
+O frontend isolado pode ser hospedado em serviço estático, mas o sistema completo exige uma API Node.js e PostgreSQL. O GitHub Pages, sozinho, não executa o backend nem fornece o banco. Em produção, use HTTPS, `COOKIE_SECURE=true`, `APP_ORIGIN` com a origem pública correta e um proxy que encaminhe `/api` para a API. Não publique o arquivo `.env`.
