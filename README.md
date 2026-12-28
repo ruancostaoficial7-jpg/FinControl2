@@ -1,4 +1,16 @@
-# Controle Financeiro
+# FinControl
+
+<div align="center">
+
+## 💰 ACESSE O FINCONTROL
+
+### [👉 ABRIR O SITE — fincontrol-ruancosta-y7jq.onrender.com](https://fincontrol-ruancosta-y7jq.onrender.com/)
+
+**Aplicação online:** https://fincontrol-ruancosta-y7jq.onrender.com/
+
+</div>
+
+---
 
 Aplicação web de finanças pessoais, com foco em segurança.
 
@@ -43,7 +55,7 @@ cd api
 npm install
 npm run migrate
 npm run dev
-```
+``
 Abra http://localhost:3000
 
 ## Testes
@@ -51,9 +63,9 @@ Use um banco **separado, só para testes**, porque eles gravam dados nele.
 
 ```bash
 cd api
-ADMIN_DATABASE_URL=postgres://postgres:SENHA@localhost:5432/financas_teste \
+ADMIN_DATABASE_URL=postgres://postgres:SENHA@localhost:5432/financas_teste \\
 APP_DB_PASSWORD=A_MESMA_DO_SEU_ENV npm test
-```
+``
 `APP_DB_PASSWORD` precisa ser a mesma do `.env`: o usuário `app_user` vale para o servidor PostgreSQL inteiro.
 
 ## Segurança
