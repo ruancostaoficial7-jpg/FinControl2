@@ -297,3 +297,44 @@ td button { padding: .2rem .5rem; margin-right: .25rem; font-size: .85rem; }
 @media (prefers-reduced-motion: reduce) {
   .login *, .login *::before, .login *::after { transition-duration: .01ms !important; }
 }
+
+
+/* Aviso de cookies e páginas legais */
+.cookie-banner {
+  position: fixed;
+  z-index: 30;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  width: min(760px, calc(100% - 2rem));
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 14px 45px rgba(0,0,0,.2);
+}
+.cookie-copy { min-width: 0; }
+.cookie-copy strong { display: block; margin-bottom: .2rem; }
+.cookie-copy p { margin: 0; color: var(--muted); font-size: .82rem; }
+.cookie-copy a, .legal-page a, .auth-copyright a, .legal-footer a { color: var(--accent); }
+.cookie-actions { display: flex; flex-wrap: wrap; gap: .5rem; flex: 0 0 auto; }
+.cookie-actions button { font-size: .8rem; }
+.legal-page { max-width: 780px; padding-top: 2rem; padding-bottom: 4rem; }
+.legal-page h1 { margin: .4rem 0 .5rem; font-size: clamp(2rem, 5vw, 2.7rem); }
+.legal-page h2 { margin: 1.7rem 0 .5rem; text-align: left; min-width: 0; font-size: 1.1rem; }
+.legal-page p { line-height: 1.75; }
+.legal-footer { display: flex; justify-content: center; gap: .65rem; padding: 1.5rem; color: var(--muted); font-size: .8rem; }
+@media (max-width: 620px) {
+  .cookie-banner { align-items: stretch; flex-direction: column; gap: .8rem; }
+  .cookie-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .cookie-actions button { min-height: 42px; }
+}
+@media print {
+  .cookie-banner, .legal-footer { display: none !important; }
+}
