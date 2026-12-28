@@ -18,6 +18,8 @@ services:
         value: "1"
       - key: APP_ORIGIN
         value: https://fincontrol-ruancosta-y7jq.onrender.com
+      - key: APP_ORIGINS
+        value: https://ruancostaoficial7-jpg.github.io
       - key: AUTH_RATE_LIMIT
         value: "10"
       - key: API_RATE_LIMIT
