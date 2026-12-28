@@ -7,6 +7,7 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY api/src ./src
 COPY api/scripts ./scripts
 COPY db /srv/db
+COPY frontend /srv/frontend
 USER node
 EXPOSE 3000
-CMD ["node", "src/server.js"]
+CMD ["sh", "-c", "node scripts/migrate.js && node src/server.js"]

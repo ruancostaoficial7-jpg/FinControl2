@@ -38,3 +38,6 @@ Na pasta `api`, execute `npm test`. Os testes atuais cobrem validações de entr
 
 ## Implantação
 O frontend isolado pode ser hospedado em serviço estático, mas o sistema completo exige uma API Node.js e PostgreSQL. O GitHub Pages, sozinho, não executa o backend nem fornece o banco. Em produção, use HTTPS, `COOKIE_SECURE=true`, `APP_ORIGIN` com a origem pública correta e um proxy que encaminhe `/api` para a API. Não publique o arquivo `.env`.
+
+## Publicação hospedada
+A configuração inicial de hospedagem está em `render.yaml` e `docs/deploy.md`. O serviço Render serve frontend e API na mesma origem. É necessário conectar um PostgreSQL gerenciado e configurar as variáveis secretas descritas no guia. O primeiro deploy não é automático apenas por enviar código ao GitHub: a criação do serviço e a vinculação do banco exigem acesso ao painel do provedor.
