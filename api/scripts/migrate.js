@@ -18,7 +18,7 @@ export async function migrate(adminUrl, appPassword) {
     // O nome do comando é constante; format(%L) protege a senha como literal SQL.
     const verb = role.rowCount ? 'ALTER' : 'CREATE';
     const statement = await client.query(
-      "SELECT format('%s ROLE app_user LOGIN PASSWORD %L', $1, $2) AS sql",
+      "SELECT format('%s ROLE app_user LOGIN PASSWORD %L', $1::text, $2::text) AS sql",
       [verb, appPassword],
     );
     await client.query(statement.rows[0].sql);
