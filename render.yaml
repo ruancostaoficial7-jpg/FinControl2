@@ -17,7 +17,7 @@ services:
       - key: TRUST_PROXY
         value: "1"
       - key: APP_ORIGIN
-        value: https://fincontrol-ruancosta.onrender.com
+        value: https://fincontrol-ruancosta-y7jq.onrender.com
       - key: AUTH_RATE_LIMIT
         value: "10"
       - key: API_RATE_LIMIT
