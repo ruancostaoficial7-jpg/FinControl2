@@ -1,6 +1,8 @@
 // Única parte do frontend que conversa com a API.
+const API_BASE_URL = 'https://fincontrol-ruancosta-y7jq.onrender.com/api';
+
 export async function api(path, method = 'GET', body) {
-  const options = { method, credentials: 'same-origin', headers: {} };
+  const options = { method, credentials: 'include', headers: {} };
   if (method !== 'GET') {
     options.headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(body ?? {});
@@ -8,10 +10,10 @@ export async function api(path, method = 'GET', body) {
 
   let response;
   try {
-    response = await fetch(`/api${path}`, options);
+    response = await fetch(`${API_BASE_URL}${path}`, options);
   } catch {
     throw new Error(
-      'Não foi possível conectar ao servidor. O cadastro e o login precisam de uma API ativa no mesmo domínio do site. O GitHub Pages, sozinho, não executa esse serviço.',
+      'Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.',
     );
   }
 
