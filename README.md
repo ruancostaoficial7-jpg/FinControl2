@@ -1,65 +1,39 @@
-# Controle Financeiro
+# FinControl
 
-Aplicação web de finanças pessoais, com foco em segurança.
+Aplicação web de gestão financeira pessoal, com frontend em HTML, CSS e JavaScript, API Node.js/Express e PostgreSQL com Row Level Security (RLS).
 
 ## Funcionalidades
-- Cadastro e login; cada pessoa vê apenas os próprios dados
-- Receitas e despesas: criar, editar e apagar
-- Gráficos: últimos 6 meses e despesas por categoria
-- Filtro por mês e exportação em PDF (pela impressão do navegador)
-- Ajustes: nome, orçamento mensal, tema claro/escuro, troca de senha, exclusão da conta
+- Cadastro, login e encerramento de sessão.
+- Registro, edição e exclusão de receitas e despesas.
+- Resumo mensal, orçamento e gráficos dos últimos seis meses.
+- Filtro por mês e impressão/exportação em PDF pelo navegador.
+- Perfil, tema, troca de senha e exclusão de conta.
 
-## Tecnologias
-HTML, CSS e JavaScript puro no frontend (Chart.js) · API em Node.js/Express · PostgreSQL com Row Level Security
+## Estrutura
+- `frontend/`: páginas, estilos, scripts e Chart.js.
+- `api/`: servidor Express, rotas, autenticação, validação e scripts.
+- `db/`: schema PostgreSQL e políticas RLS.
+- `docker-compose.yml`: serviços web, API, migração e banco.
 
-```
-navegador ──> web (nginx: HTML/CSS/JS) ──/api──> api (Node) ──> db (PostgreSQL + RLS)
-```
+## Requisitos
+- Docker e Docker Compose (recomendado); ou Node.js 22+ e PostgreSQL 16+.
 
-```
-frontend/   páginas, estilos e scripts
-api/        API REST (rotas em src/routes, testes em test/)
-db/         schema.sql: tabelas, políticas de RLS e permissões
-.github/    testes e scans automáticos
-```
+## Execução com Docker
+1. Gere o arquivo de ambiente: `node api/scripts/setup-env.js`.
+2. Confira o arquivo `.env` criado e mantenha seus segredos privados.
+3. Inicie os serviços: `docker compose up --build`.
+4. Acesse `http://localhost:8080`.
 
-## Como rodar com Docker
-Precisa de Docker e Node.js 22.
+Para parar: `docker compose down`. Para preservar os dados, não remova o volume `dbdata`.
 
-```bash
-node api/scripts/setup-env.js     # cria o .env com senhas aleatórias
-docker compose up --build
-```
-Abra http://localhost:8080
+## Execução local sem Docker
+1. Gere o ambiente com `node api/scripts/setup-env.js`.
+2. Configure no `.env` as credenciais do PostgreSQL e crie o banco `financas`.
+3. Na pasta `api`, execute `npm install`, depois `npm run migrate` e `npm run dev`.
+4. Para servir o frontend, use um servidor estático apontando para `frontend/` e configure o proxy `/api` para `http://localhost:3000`. Alternativamente, defina `SERVE_FRONTEND=true` e abra `http://localhost:3000`.
 
-## Como rodar sem Docker
-Precisa de Node.js 22 e PostgreSQL 16.
-
-1. `node api/scripts/setup-env.js`
-2. No `.env`, ajuste a senha de `ADMIN_DATABASE_URL` para a do seu PostgreSQL e crie o banco `financas`.
-3. Rode:
-```bash
-cd api
-npm install
-npm run migrate
-npm run dev
-```
-Abra http://localhost:3000
+## Implantação
+O frontend isolado pode ser hospedado em serviço estático, mas o sistema completo exige uma API Node.js e PostgreSQL. Em produção, use HTTPS, `COOKIE_SECURE=true`, `APP_ORIGIN` com a origem pública correta e um proxy que encaminhe `/api` para a API. Não publique o arquivo `.env`.
 
 ## Testes
-Use um banco **separado, só para testes**, porque eles gravam dados nele.
-
-```bash
-cd api
-ADMIN_DATABASE_URL=postgres://postgres:SENHA@localhost:5432/financas_teste \
-APP_DB_PASSWORD=A_MESMA_DO_SEU_ENV npm test
-```
-`APP_DB_PASSWORD` precisa ser a mesma do `.env`: o usuário `app_user` vale para o servidor PostgreSQL inteiro.
-
-## Segurança
-Detalhes, resultados dos scans e limitações em [SECURITY.md](SECURITY.md).
-
-## Colocando na internet
-O GitHub Pages **não** serve para este projeto, pois ele só hospeda arquivos estáticos. É preciso um
-serviço que rode Node.js e um PostgreSQL. Em produção use HTTPS, `COOKIE_SECURE=true` e
-`APP_ORIGIN` com o endereço real do site, e mantenha frontend e `/api` no mesmo domínio.
+O comando `npm test` está configurado, mas uma suíte automatizada ainda precisa ser adicionada ao projeto. Use somente um banco separado para testes de integração.
