@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readdirSync, statSync, rmSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 
 const databasePath = resolve(process.env.DB_PATH || './data/fincontrol.sqlite');
 const backupDir = resolve(process.env.BACKUP_DIR || './backups');
