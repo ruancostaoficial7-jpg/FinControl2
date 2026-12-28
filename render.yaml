@@ -23,10 +23,6 @@ services:
       - key: API_RATE_LIMIT
         value: "300"
       - key: DB_PATH
-        value: /var/data/fincontrol.sqlite
+        value: ./data/fincontrol.sqlite
       - key: JWT_SECRET
         generateValue: true
-    disk:
-      name: fincontrol-data
-      mountPath: /var/data
-      sizeGB: 1
