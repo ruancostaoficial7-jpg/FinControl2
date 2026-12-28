@@ -3,33 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Entrar · Controle Financeiro</title>
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="FinControl — organização financeira simples e clara.">
+  <title>FinControl · Acesse sua conta</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/theme.js"></script>
   <script type="module" src="js/login.js"></script>
 </head>
 <body class="login">
-  <main class="card auth">
-    <h1>Controle Financeiro</h1>
-    <p class="muted">Seus gastos, visíveis só para você.</p>
-    <div class="tabs">
-      <button type="button" id="tab-login" class="active" aria-pressed="true">Entrar</button>
-      <button type="button" id="tab-register" aria-pressed="false">Criar conta</button>
-    </div>
-    <form id="auth-form" method="post">
-      <label id="name-field" hidden>Nome
-        <input name="name" maxlength="80" autocomplete="name" disabled>
-      </label>
-      <label>E-mail
-        <input name="email" type="email" maxlength="254" autocomplete="username" required>
-      </label>
-      <label>Senha
-        <input name="password" type="password" maxlength="72" autocomplete="current-password" required>
-      </label>
-      <small id="password-hint" class="muted" hidden>Mínimo de 10 caracteres.</small>
-      <p id="message" class="message" role="alert"></p>
-      <button class="primary" id="submit">Entrar</button>
-    </form>
+  <main class="auth-shell">
+    <section class="auth-aside" aria-label="Sobre o FinControl">
+      <a class="brand" href="./" aria-label="FinControl início">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span>FinControl</span>
+      </a>
+      <div class="aside-copy">
+        <span class="eyebrow">CONTROLE FINANCEIRO INTELIGENTE</span>
+        <h1>Seu dinheiro.<br><span>Mais clareza.</span></h1>
+        <p>Organize receitas, acompanhe despesas e entenda melhor seus hábitos financeiros em um só lugar.</p>
+        <div class="feature-list">
+          <div><span class="feature-icon" aria-hidden="true">↗</span><span>Visualize entradas e saídas</span></div>
+          <div><span class="feature-icon" aria-hidden="true">◷</span><span>Acompanhe seu mês em tempo real</span></div>
+          <div><span class="feature-icon" aria-hidden="true">◇</span><span>Seus dados separados por conta</span></div>
+        </div>
+      </div>
+      <p class="aside-caption">Uma visão mais simples das suas finanças.</p>
+    </section>
+
+    <section class="auth-panel" aria-labelledby="auth-title">
+      <div class="auth-content">
+        <div class="mobile-brand brand">
+          <span class="brand-mark" aria-hidden="true">F</span>
+          <span>FinControl</span>
+        </div>
+        <div class="auth-heading">
+          <span class="eyebrow">BEM-VINDO AO FINCONTROL</span>
+          <h2 id="auth-title">Acesse sua conta</h2>
+          <p id="auth-description" class="muted">Entre para continuar acompanhando suas finanças.</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Acesso à conta">
+          <button type="button" id="tab-login" class="active" role="tab" aria-selected="true" aria-controls="auth-form">Entrar</button>
+          <button type="button" id="tab-register" role="tab" aria-selected="false" aria-controls="auth-form">Criar conta</button>
+        </div>
+
+        <form id="auth-form" method="post">
+          <label id="name-field" hidden>Seu nome
+            <input name="name" maxlength="80" autocomplete="name" placeholder="Como podemos chamar você?" disabled>
+          </label>
+          <label>E-mail
+            <input name="email" type="email" maxlength="254" autocomplete="username" placeholder="voce@exemplo.com" required>
+          </label>
+          <label>Senha
+            <span class="password-field">
+              <input name="password" type="password" maxlength="72" autocomplete="current-password" placeholder="Digite sua senha" required>
+              <button type="button" id="password-toggle" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
+            </span>
+          </label>
+          <small id="password-hint" class="field-hint muted" hidden>Use pelo menos 10 caracteres.</small>
+          <p id="message" class="message" role="alert" aria-live="polite"></p>
+          <button class="primary auth-submit" id="submit" type="submit">Entrar na minha conta <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-footnote">Ao continuar, você acessa seu espaço financeiro pessoal.</p>
+      </div>
+      <footer class="auth-copyright">FinControl <span>·</span> Organização financeira com simplicidade</footer>
+    </section>
   </main>
 </body>
 </html>
