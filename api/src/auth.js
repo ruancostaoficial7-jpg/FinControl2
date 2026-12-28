@@ -7,8 +7,11 @@ const SESSION_SECONDS = 2 * 60 * 60;
 
 function cookieOptions(config) {
   return {
-    httpOnly: true, secure: config.cookieSecure, sameSite: 'strict',
-    path: '/', maxAge: SESSION_SECONDS * 1000,
+    httpOnly: true,
+    secure: config.cookieSecure,
+    sameSite: 'none',
+    path: '/',
+    maxAge: SESSION_SECONDS * 1000,
   };
 }
 
