@@ -6,20 +6,25 @@
 - HTTPS e cookies seguros: ativados por padrão na configuração de produção.
 
 ## Pré-requisito externo
-O deploy depende de uma instância PostgreSQL gerenciada. Crie um banco PostgreSQL no provedor escolhido (por exemplo, Neon) e obtenha:
-- URL administrativa (proprietário/owner), para executar a migração.
-- URL de conexão do banco com SSL, que será usada pela aplicação após a migração.
+É necessário um PostgreSQL gerenciado (por exemplo, Neon). A conta do provedor de hospedagem e do banco deve ser administrada pelo responsável adulto, conforme os termos de idade de cada serviço. Não coloque URLs, senhas ou tokens no GitHub, em issues ou em mensagens públicas.
 
-Não coloque URLs, senhas ou tokens no GitHub, em issues ou em mensagens públicas.
+Tenha em mãos:
+- URL administrativa do PostgreSQL com SSL, para executar a migração.
+- Uma senha forte e exclusiva para o papel restrito `app_user`.
+- URL de conexão do banco usando o usuário `app_user` e essa mesma senha, com SSL.
 
 ## Publicação no Render
 1. Importe este repositório no Render como Blueprint usando o arquivo `render.yaml`.
 2. O Blueprint cria o serviço web `fincontrol-ruancosta` no plano gratuito.
-3. Nas variáveis do serviço, informe `ADMIN_DATABASE_URL` com a URL administrativa do PostgreSQL e `DATABASE_URL` com a URL de conexão da aplicação. Ambas devem usar SSL.
-4. Confirme que `APP_ORIGIN` corresponde exatamente ao endereço público do serviço Render. Se o nome público tiver sido alterado por indisponibilidade, ajuste essa variável.
-5. Faça o primeiro deploy. O comando de inicialização aplica o schema e cria/atualiza o papel restrito `app_user` antes de iniciar a API.
-6. Verifique `https://SEU-ENDERECO/api/health`. A resposta esperada é `{"ok":true}`.
-7. Teste cadastro, saída, login e isolamento de dados com contas de teste. Não use dados bancários reais.
+3. Nas variáveis do serviço, configure:
+   - `ADMIN_DATABASE_URL`: URL administrativa do PostgreSQL.
+   - `APP_DB_PASSWORD`: senha forte escolhida para o papel `app_user`.
+   - `DATABASE_URL`: URL de conexão PostgreSQL usando o usuário `app_user` e exatamente a senha informada em `APP_DB_PASSWORD`.
+4. Use URLs com SSL e codifique caracteres especiais da senha no formato URL (percent-encoding).
+5. Confirme que `APP_ORIGIN` corresponde exatamente ao endereço público do serviço Render. Se o nome público tiver sido alterado, ajuste essa variável.
+6. Faça o primeiro deploy. O comando de inicialização aplica o schema e cria/atualiza o papel restrito `app_user` antes de iniciar a API.
+7. Verifique `https://SEU-ENDERECO/api/health`. A resposta esperada é `{"ok":true}`.
+8. Teste cadastro, saída, login e isolamento de dados com contas de teste. Não use dados bancários reais.
 
 ## Importante
 - O serviço gratuito do Render pode entrar em suspensão após inatividade e demorar para acordar.
