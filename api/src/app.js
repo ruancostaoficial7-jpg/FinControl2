@@ -32,13 +32,26 @@ export async function createApp(db, config) {
   }
 
   const api = express.Router();
-  api.use(rateLimit({ windowMs: 60_000, limit: config.apiRateLimit }));
   api.use((req, res, next) => {
-    res.set('Cache-Control', 'no-store');
-    if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
-    // Segunda camada contra CSRF: origem conhecida e corpo declarado como JSON
     const origin = req.get('origin');
-    if (origin && origin !== config.appOrigin) {
+    if (origin && !config.allowedOrigins.includes(origin)) {
+      return res.status(403).json({ error: 'Origem não permitida' });
+    }
+    if (origin) {
+      res.set('Access-Control-Allow-Origin', origin);
+      res.set('Access-Control-Allow-Credentials', 'true');
+      res.vary('Origin');
+    }
+    if (req.method === 'OPTIONS') {
+      res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+      res.set('Access-Control-Allow-Headers', 'Content-Type');
+      res.set('Access-Control-Max-Age', '600');
+      return res.status(204).end();
+    }
+    res.set('Cache-Control', 'no-store');
+    if (['GET', 'HEAD'].includes(req.method)) return next();
+    // Segunda camada contra CSRF: origem conhecida e corpo declarado como JSON.
+    if (!origin || !config.allowedOrigins.includes(origin)) {
       return res.status(403).json({ error: 'Origem não permitida' });
     }
     if (!req.get('content-type')?.startsWith('application/json')) {
@@ -46,6 +59,7 @@ export async function createApp(db, config) {
     }
     next();
   });
+  api.use(rateLimit({ windowMs: 60_000, limit: config.apiRateLimit }));
   api.use(express.json({ limit: '10kb' }));
   api.use(cookieParser());
 
@@ -58,7 +72,7 @@ export async function createApp(db, config) {
 
   app.use((req, res) => res.status(404).type('txt').send('Não encontrado'));
 
-  // Erros: nunca devolve detalhes internos (SQL, stack trace) para o cliente
+  // Erros: nunca devolve detalhes internos (SQL, stack trace) para o cliente.
   app.use((error, req, res, next) => {
     const status = error.status || 500;
     if (status >= 500) console.error(error);

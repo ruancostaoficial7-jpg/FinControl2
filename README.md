@@ -1,65 +1,34 @@
-# Controle Financeiro
+# FinControl
 
-Aplicação web de finanças pessoais, com foco em segurança.
+Aplicação de controle financeiro com frontend responsivo, API Node.js/Express e banco SQLite.
 
-## Funcionalidades
-- Cadastro e login; cada pessoa vê apenas os próprios dados
-- Receitas e despesas: criar, editar e apagar
-- Gráficos: últimos 6 meses e despesas por categoria
-- Filtro por mês e exportação em PDF (pela impressão do navegador)
-- Ajustes: nome, orçamento mensal, tema claro/escuro, troca de senha, exclusão da conta
+## Recursos
+- Cadastro, login e encerramento de sessão.
+- Senhas armazenadas com hash bcrypt.
+- Sessões assinadas com JWT em cookie HttpOnly.
+- Perfil e orçamento mensal.
+- Cadastro, edição, exclusão e resumo de receitas e despesas.
+- Consultas isoladas por usuário e validação de entrada.
+- Limitação de tentativas e cabeçalhos de segurança.
 
-## Tecnologias
-HTML, CSS e JavaScript puro no frontend (Chart.js) · API em Node.js/Express · PostgreSQL com Row Level Security
+## Executar localmente
+Requer Node.js 22.13 ou superior.
 
-```
-navegador ──> web (nginx: HTML/CSS/JS) ──/api──> api (Node) ──> db (PostgreSQL + RLS)
-```
-
-```
-frontend/   páginas, estilos e scripts
-api/        API REST (rotas em src/routes, testes em test/)
-db/         schema.sql: tabelas, políticas de RLS e permissões
-.github/    testes e scans automáticos
-```
-
-## Como rodar com Docker
-Precisa de Docker e Node.js 22.
-
-```bash
-node api/scripts/setup-env.js     # cria o .env com senhas aleatórias
-docker compose up --build
-```
-Abra http://localhost:8080
-
-## Como rodar sem Docker
-Precisa de Node.js 22 e PostgreSQL 16.
-
-1. `node api/scripts/setup-env.js`
-2. No `.env`, ajuste a senha de `ADMIN_DATABASE_URL` para a do seu PostgreSQL e crie o banco `financas`.
-3. Rode:
 ```bash
 cd api
-npm install
+npm ci
+cp ../.env.example ../.env
 npm run migrate
-npm run dev
+npm start
 ```
-Abra http://localhost:3000
+
+A API usa `DB_PATH` para localizar o arquivo SQLite (padrão: `./data/fincontrol.sqlite`). Configure um `JWT_SECRET` aleatório com pelo menos 32 caracteres. Para desenvolvimento, defina `COOKIE_SECURE=false`.
 
 ## Testes
-Use um banco **separado, só para testes**, porque eles gravam dados nele.
-
 ```bash
 cd api
-ADMIN_DATABASE_URL=postgres://postgres:SENHA@localhost:5432/financas_teste \
-APP_DB_PASSWORD=A_MESMA_DO_SEU_ENV npm test
+npm test
 ```
-`APP_DB_PASSWORD` precisa ser a mesma do `.env`: o usuário `app_user` vale para o servidor PostgreSQL inteiro.
 
-## Segurança
-Detalhes, resultados dos scans e limitações em [SECURITY.md](SECURITY.md).
-
-## Colocando na internet
-O GitHub Pages **não** serve para este projeto, pois ele só hospeda arquivos estáticos. É preciso um
-serviço que rode Node.js e um PostgreSQL. Em produção use HTTPS, `COOKIE_SECURE=true` e
-`APP_ORIGIN` com o endereço real do site, e mantenha frontend e `/api` no mesmo domínio.
+## Publicação
+Consulte [docs/deploy.md](docs/deploy.md). Na Render, é necessário um disco persistente para preservar o arquivo SQLite. Revise eventuais custos antes de criar recursos.

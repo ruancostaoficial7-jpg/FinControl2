@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: fincontrol-ruancosta
+    runtime: docker
+    plan: free
+    dockerContext: .
+    dockerfilePath: ./api/Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_FRONTEND
+        value: "true"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: APP_ORIGIN
+        value: https://fincontrol-ruancosta-y7jq.onrender.com
+      - key: APP_ORIGINS
+        value: https://ruancostaoficial7-jpg.github.io
+      - key: AUTH_RATE_LIMIT
+        value: "10"
+      - key: API_RATE_LIMIT
+        value: "300"
+      - key: DB_PATH
+        value: ./data/fincontrol.sqlite
+      - key: JWT_SECRET
+        generateValue: true

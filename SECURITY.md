@@ -1,41 +1,32 @@
 # Segurança
 
-## Proteções
-
-| Risco | Proteção | Onde |
+## Controles implementados no código
+| Risco | Controle | Local |
 |---|---|---|
-| Um usuário ver dados de outro | Row Level Security; a API conecta com um usuário sem poder de ignorá-lo | `db/schema.sql`, `api/src/db.js` |
-| SQL injection | Consultas parametrizadas e validação (zod) | `api/src/routes`, `api/src/validation.js` |
-| XSS | `textContent` (nunca `innerHTML`) e Content Security Policy | `frontend/js`, `frontend/nginx.conf` |
-| CSRF | Cookie `SameSite=Strict`, conferência de `Origin` e exigência de JSON | `api/src/app.js`, `api/src/auth.js` |
-| Roubo de sessão | Cookie `HttpOnly`, expira em 2h, invalidado ao sair ou trocar a senha | `api/src/auth.js` |
-| Força bruta | Limite de tentativas e senha com bcrypt | `api/src/routes` |
-| Vazamento de erros | Erros internos viram mensagem genérica | `api/src/app.js` |
+| Acesso entre contas | Row Level Security e conexão da API com usuário restrito | `db/schema.sql`, `api/src/db.js` |
+| SQL injection | Consultas parametrizadas e validação de entrada | `api/src/routes/`, `api/src/validation.js` |
+| XSS | Uso de `textContent` na renderização de lançamentos | `frontend/js/dashboard.js` |
+| CSRF | Cookie SameSite, validação de Origin e exigência de JSON | `api/src/app.js`, `api/src/auth.js` |
+| Roubo de sessão | Cookie HttpOnly e invalidação por versão de token | `api/src/auth.js` |
+| Força bruta | Limites de tentativas nas rotas de autenticação | `api/src/routes/` |
+| Exposição de erros | Respostas genéricas para erros internos | `api/src/app.js` |
 
-## Resultados dos scans (27/12/2026, ambiente local)
-
-- **Testes automatizados:** 18 de 18 passaram. Com o RLS desligado de propósito, os testes de isolamento falham, como deveriam.
-- **npm audit:** 0 vulnerabilidades conhecidas.
-- **sqlmap:** nenhum parâmetro testado foi considerado injetável (login, filtros de mês e novo lançamento).
-- **Semgrep** (regras do repositório semgrep-rules): 8 avisos, nenhum uma falha explorável: senhas de exemplo
-  no `openapi.yaml`, uso de `confirm()`, um seletor confundido com jQuery, imagens Docker sem hash fixo e
-  repasse do cabeçalho `Host` no nginx (este foi removido).
-- **OWASP ZAP** (varredura ativa autenticada):
-
-| Alerta | Avaliação |
-|---|---|
-| "SQL Injection - SQLite" no login (alto) | Falso positivo: o banco é PostgreSQL, a senha não entra em SQL e o tempo de resposta não muda com o ataque (~0,3 s) |
-| Falta de token anti-CSRF | A proteção é feita por `SameSite=Strict` + `Origin` + JSON |
-| CSP incompleta na página 404 | Corrigido depois da varredura |
-| XSS em resposta JSON | A resposta é JSON com `nosniff` e a tela usa `textContent` |
+## Verificação
+A estrutura do repositório não inclui atualmente uma suíte de testes automatizados nem relatórios reproduzíveis de auditoria. Portanto, não considere as proteções acima como prova de que o sistema foi auditado ou está livre de vulnerabilidades. Antes de usar dados reais ou publicar em produção, execute testes de autenticação, autorização, isolamento RLS, validação, sessão e configuração HTTPS.
 
 ## Limitações conhecidas
-- O RLS protege contra erros na API (como esquecer um filtro). Quem roubar a senha do `app_user` ou
-  executar código na API consegue se passar por qualquer usuário.
-- O cadastro revela que um e-mail já está em uso. Evitar isso exige confirmação por e-mail.
-- Não há confirmação de e-mail, recuperação de senha nem segundo fator (2FA).
-- O limite de tentativas fica na memória: zera ao reiniciar a API.
-- Nenhum scan garante que não existam falhas. Não guarde dados reais sem revisar o deploy.
+- A segurança depende de a API usar o usuário PostgreSQL restrito `app_user`; nunca use a conta administradora na variável `DATABASE_URL`.
+- Não há confirmação de e-mail, recuperação de senha nem autenticação em dois fatores.
+- O limite de tentativas é mantido em memória e reinicia quando a API é reiniciada.
+- O cadastro pode revelar se um e-mail já está em uso.
+- Nenhum controle isolado garante ausência de falhas.
 
-## Encontrou uma falha?
-Abra um "Security advisory" privado na aba Security do repositório.
+## Boas práticas de implantação
+- Use HTTPS e defina `COOKIE_SECURE=true`.
+- Defina `APP_ORIGIN` com a origem exata do frontend.
+- Guarde `.env` fora do Git e use segredos fortes e exclusivos.
+- Mantenha Node.js, PostgreSQL e dependências atualizados.
+- Restrinja o acesso ao banco e faça backups protegidos.
+
+## Relato de vulnerabilidade
+Não publique detalhes de uma falha explorável em uma issue pública. Use os recursos privados de segurança do GitHub.
