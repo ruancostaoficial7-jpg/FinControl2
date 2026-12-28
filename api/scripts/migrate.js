@@ -15,9 +15,13 @@ export async function migrate(adminUrl, appPassword) {
   try {
     await client.query('BEGIN');
     const role = await client.query("SELECT 1 FROM pg_roles WHERE rolname = 'app_user'");
-    // CREATE/ALTER ROLE não aceita parâmetros ($1), por isso o escape explícito
+    // O nome do comando é constante; format(%L) protege a senha como literal SQL.
     const verb = role.rowCount ? 'ALTER' : 'CREATE';
-    await client.query(`${verb} ROLE app_user LOGIN PASSWORD ${client.escapeLiteral(appPassword)}`);
+    const statement = await client.query(
+      "SELECT format('%s ROLE app_user LOGIN PASSWORD %L', $1, $2) AS sql",
+      [verb, appPassword],
+    );
+    await client.query(statement.rows[0].sql);
     await client.query(await readFile(schemaPath, 'utf8'));
     await client.query('COMMIT');
   } catch (error) {
